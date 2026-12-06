@@ -148,6 +148,11 @@ them for the current user.
 
 ## 4. Enrollment on behalf (per user)
 
+A new key: record its state once before the first enrollment, read-only (`ykman info`, `ykman piv info`,
+`ykman fido info`). Factory PIV state of a YubiKey 5: default PIN, PUK and management key (`piv info` warns), management
+key AES192 on firmware 5.7+ (3DES before), no certificates, empty CHUID/CCC. A key whose `piv info` shows certificates
+or no default warnings is not new - find out why before enrolling.
+
 ```powershell
 ./scripts/Enroll-YubiKeyPiv.ps1 -ConfigFile ./config/my.local.json -CheckOnly            # card, store, expiry
 ./scripts/Enroll-YubiKeyPiv.ps1 -ConfigFile ./config/my.local.json -Upn user1@example.org
