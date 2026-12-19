@@ -30,7 +30,7 @@ What has to fit together:
 | NetScaler Gateway | nFactor: optional certificate check (UPN as Entra `login_hint`), OIDC to Entra with user name `oid`, token rewrite to StoreFront, ICA proxy |
 | StoreFront | store with Entra SSO enabled (no FAS), modern UI, CitrixAGBasic + CitrixFederation, Entra tenant |
 | Delivery Controller | Broker site `AzureSSOnClientId` / `AzureSSOnAuthorizeUrl` / `AzureSSOnRedirectUrl` (**site-wide**), delivery group logon type HybridAzureAd |
-| VDA | Entra hybrid joined (CVAD 2607 LTSR) |
+| VDA | Entra hybrid joined (CVAD 2607 LTSR); registry value `AzureADJoinType = 1` on machines that Citrix did not provision (see [troubleshooting](docs/troubleshooting.md#vda-not-provisioned-by-citrix-azureadjointype-missing)) |
 | Client | Edge / Chrome with the Citrix Web Extension (hybrid), Workspace app, store on **port 443** |
 
 ## Client experience

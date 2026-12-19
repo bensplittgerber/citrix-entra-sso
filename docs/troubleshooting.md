@@ -31,6 +31,34 @@ VDA in the target device group, `AzureSSOnResourceAppId = citrix.cloud.com/3a510
 `ms-device-service://citrix.cloud.com/3a510bb1-...`), token rewrite on the Gateway, Citrix Web Extension and native
 messaging host, VDA prerequisites. RDP with Entra SSO to the same VDA worked (host side fine).
 
+## VDA not provisioned by Citrix: `AzureADJoinType` missing
+Symptom (lab 2026-12, a manually built multi-session VDA 2607 on Windows Server 2025, added to an existing
+delivery group next to a VDA with working SSO): HTML5 and hybrid launches wait about 30 s and end at the Windows
+logon screen. On the VDA: TdIca 1004, 30 s later wdica 3005 (Entra mode), **no** AAD 1104. Entra sign-in log: the
+Gateway sign-in succeeds, **no** request for `Citrix-Workspace-Resource`. The VDA itself is fine: `dsregcmd /status`
+shows `AzureAdJoined : YES`, `DeviceAuthStatus : SUCCESS`, the Entra SSO policy is applied, and RDP with Entra SSO
+to the same machine works.
+
+Cause: the VDA does not tell the site that it is hybrid joined.
+```powershell
+Get-BrokerMachine -MachineName '<DOMAIN>\<vda>' | Format-List MachineName, AzureADJoinedMode, AzureDeviceId
+# failing: AzureADJoinedMode NotAadJoined, AzureDeviceId empty
+# working: AzureADJoinedMode HybridAadJoined, AzureDeviceId = the machine's Entra device id (= AD objectGUID)
+```
+Without a device id the client has no resource to request a token for. Citrix requires the join type as a
+registry value on session hosts that are not provisioned by Machine Creation Services, Citrix Provisioning or
+Windows 365 (Citrix docs, Entra single sign-on, session host configuration); a manual VDA install does not set it.
+
+Fix, on the VDA (elevated), then check `Get-BrokerMachine` again:
+```powershell
+New-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Citrix' -Name AzureADJoinType -PropertyType DWord -Value 1 -Force
+Restart-Service BrokerAgent
+```
+`1` = Microsoft Entra hybrid joined. In the lab the VDA registered again within a minute, the site showed
+`HybridAadJoined` with the device id, and the next launch signed on. Put the value into the image or the
+deployment of manually built VDAs. Also per machine: the computer object in an OU that Entra Connect syncs, time
+for the sync before the hybrid join completes, and the device in the target device group of the Resource
+application.
 ## Client matrix (lab, 2026-10)
 | Client | HTML5 | Hybrid (browser -> Workspace app) | Native Workspace app |
 |---|---|---|---|

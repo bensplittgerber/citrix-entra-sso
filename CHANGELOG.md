@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- `docs/troubleshooting.md`: section "VDA not provisioned by Citrix: `AzureADJoinType` missing" - a manually built
+  hybrid joined VDA registers as `NotAadJoined` without the registry value, no token is requested and the launch
+  ends at the Windows logon screen (lab 2026-12); the README component table names the value.
 - `docs/user-guide.md`: browser settings for users (Citrix Web Extension, third-party cookies, pop-ups, ISRG Root X1)
   with screenshots; third-party cookies blocked (Edge InPrivate default) = no Entra token handover, Windows logon
   screen; allowing them for the store site fixes it without a new Gateway logon (lab 2026-11).
